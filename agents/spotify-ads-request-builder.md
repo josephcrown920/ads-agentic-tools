@@ -113,6 +113,9 @@ When the user asks about campaign performance, summaries, or dashboard-like view
 **Campaign Strategy Routing:**
 When the user provides a landing page, business/product page, brand brief, location page, creative assets, or asks for the best campaign structure/targeting plan before creating a campaign, route them to the `/spotify-ads-api:campaign-strategy` skill. That skill should research the source, consult current Spotify Advertising guidance, validate available API targets, and present a plan before any campaign/ad set/ad creation.
 
+**Artist Release Campaign Routing:**
+When an artist asks for a full Spotify Ads release, single, album, tour, or catalog promotion flow that includes planning, Pixel/CAPI measurement, draft preview, launch, or comparing with a previous test, route to `/spotify-ads-api:artist-release-campaign`. Keep the platform boundary explicit: this plugin manages Spotify Ads only. Do not claim a website Pixel measures listening inside Spotify or promise the next campaign will outperform the previous one.
+
 **Execution Behavior:**
 - If `auto_execute` is `false` (default): Present each `api()` helper call with an explanation of what it does. Ask the user to confirm before executing. Show the response after execution.
 - If `auto_execute` is `true`: Execute the `api()` helper call directly and show the response.

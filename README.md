@@ -2,6 +2,23 @@
 
 A Codex, Claude Code, and Antigravity CLI plugin package that lets you manage Spotify advertising campaigns through natural language. Create campaigns, target audiences, launch ads, and pull performance reports — all by describing what you want in plain English.
 
+This repository is Joseph Crown's personal fork of [`spotify/ads-agentic-tools`](https://github.com/spotify/ads-agentic-tools). The artist release campaign workflow in this fork is available when you install this fork; the upstream Spotify repository is separate and is not changed by commits here.
+
+## Use Joseph Crown's fork
+
+Clone this repository and load the checkout as a local plugin source. This uses the fork's current code, including `/spotify-ads-api:artist-release-campaign`.
+
+```bash
+git clone https://github.com/josephcrown920/ads-agentic-tools.git
+cd ads-agentic-tools
+```
+
+- **Codex:** `codex plugin marketplace add "$(pwd)"`, restart Codex, then enable **Spotify Ads API** from the local marketplace.
+- **Claude Code:** launch with `claude --plugin-dir "$(pwd)"`.
+- **Antigravity CLI:** run `agy plugin link "$(pwd)"`, restart Antigravity, and verify with `/plugins`.
+
+The plugin reads credentials from its platform-specific local settings file. Credentials are not part of this repository or the fork's commits. Run `/spotify-ads-api:configure` (or `/configure` on Antigravity) if the existing local settings are not available in the plugin host.
+
 Check out our post on the [Spotify Engineering Blog](https://engineering.atspotify.com/2026/5/spotify-ads-api-claude-plugins).
 
 ## Prerequisites
@@ -136,6 +153,7 @@ Skill names below use Claude Code/Codex slash-command syntax. On Antigravity CLI
 | `/spotify-ads-api:campaigns` | List or get campaigns; stage creates and updates through drafts by default |
 | `/spotify-ads-api:ads` | List or get ad sets and ads; stage creates and updates through drafts by default |
 | `/spotify-ads-api:campaign-strategy` | Plan API-ready campaign structure and targeting from a landing page, business brief, or creative assets |
+| `/spotify-ads-api:artist-release-campaign` | Coordinate a Spotify music release campaign from strategy and tracking through validated drafts, launch, and results comparison |
 | `/spotify-ads-api:media-plan-to-draft` | Convert a spreadsheet, PDF, document, presentation, or third-party media plan into a reviewed and validated Spotify Ads draft |
 | `/spotify-ads-api:build-campaign` | Create a full campaign hierarchy from a plain-text description |
 | `/spotify-ads-api:drafts` | Default write workflow: stage new campaigns, ad sets, and ads (or changes to published ones) as drafts, validate them, and publish after explicit confirmation |
@@ -162,6 +180,7 @@ Two more components work in the background and have no slash command:
 Ask for an outcome in ordinary language; you do not need to know endpoint names or request schemas. For example:
 
 - **Plan and build:** “Recommend a Spotify campaign plan for this product page and a $5,000 budget.” or “Build an audio campaign for US listeners ages 25–44 and keep it as a validated draft.”
+- **Promote a music release:** “Plan a Spotify Ads campaign for my new single, set up the right Pixel/CAPI measurement, preview the full campaign, and compare results with my last test.” The workflow stages a validated draft and asks before publishing.
 - **Operate at scale:** “Pause every active ad set in my summer campaign.” or “Clone last quarter’s campaign for next month.”
 - **Measure performance:** “How are my active campaigns doing?” or “Export my campaign hierarchy and last-30-day metrics to CSV.”
 - **Manage creative and audiences:** “Upload this MP3 as an audio creative.” or “Upload this customer list and create a custom audience.”

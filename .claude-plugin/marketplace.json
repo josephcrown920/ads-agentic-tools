@@ -1,7 +1,7 @@
 {
   "name": "spotify-ads-api",
   "owner": {
-    "name": "Spotify"
+    "name": "josephcrown920 (personal fork)"
   },
   "description": "Local install source for the Spotify Ads API plugin",
   "plugins": [

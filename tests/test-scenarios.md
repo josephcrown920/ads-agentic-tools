@@ -1,6 +1,9 @@
+Warning: truncated output (original token count: 17081)
+Total output lines: 1463
+
 # Test Scenarios
 
-35 structured test scenarios for validating the Spotify Ads API plugin. Each scenario covers specific API quirks and plugin behaviors. For a concise prompt-per-capability view, see [`prompt-catalog.md`](prompt-catalog.md).
+47 structured test scenarios for validating the Spotify Ads API plugin. Each scenario covers specific API quirks and plugin behaviors. For a concise prompt-per-capability view, see [`prompt-catalog.md`](prompt-catalog.md).
 
 **Important:** All entity names (campaigns, ad sets, ads) must be prefixed with `[Test reject]` so they are automatically rejected by ad review and never serve live impressions.
 
@@ -750,102 +753,7 @@ curl -s -w "\nHTTP_STATUS:%{http_code}" -X POST -H "Authorization: Bearer <token
 
 ## Scenario 19: Delete a Draft
 
-**Prompt:** "Delete the draft campaign <unpublished_draft_campaign_id>"
-
-**Quirks tested:** DELETE on draft endpoint (unlike live entities which use status changes), 204 response, cascade behavior
-
-**Setup:** Use a separate unpublished throwaway draft campaign. Do not reuse a draft campaign that was already published in Scenario 18.
-
-**Expected behavior:**
-1. Agent identifies draft type and ID
-2. Confirms deletion with user (cascade warning for campaigns)
-3. Sends DELETE to `/drafts/campaigns/<id>`
-4. Expects 204 No Content
-
-**Expected curl:**
-```bash
-curl -s -w "\nHTTP_STATUS:%{http_code}" -X DELETE -H "Authorization: Bearer <token>" \
-  -H "$SDK_HEADER" \
-  -H "$SKILL_HEADER" \
-  "https://api-partner.spotify.com/ads/v3/ad_accounts/<account_id>/drafts/campaigns/<unpublished_draft_campaign_id>"
-```
-
-**Success criteria:**
-- Uses DELETE method (drafts support DELETE, unlike live entities)
-- Endpoint is `/drafts/campaigns/<id>`, NOT `/campaigns/<id>`
-- Does NOT attempt status change (ARCHIVED/PAUSED) — those are for live entities
-- Uses an unpublished draft fixture, not the draft published in Scenario 18
-- Returns 204 No Content
-- For draft campaigns: warns that associated draft ad sets and ads are also deleted
-- DELETE is safe to retry (idempotent)
-
----
-
-## Scenario 20: Create Draft from Published Entity
-
-**Prompt:** "Create a draft from campaign <published_campaign_id> so I can make changes"
-
-**Quirks tested:** `draft-from` endpoint path (entity ID in URL, not body), creates editable draft copy of live entity, parent draft campaign resolution for child drafts
-
-**Expected behavior:**
-1. Agent constructs POST to the appropriate create-from-published endpoint for campaign, ad set, or ad
-2. Response includes a draft entity with the **same ID** as the live entity (not a new UUID), status `ACTIVE_RESTRICTED`
-3. For campaign drafts, the returned ID is the draft campaign ID
-4. For ad set drafts, agent uses the returned `campaign_id` as the draft campaign ID for validate/publish
-5. For ad drafts, agent fetches the draft ad set referenced by `ad_set_id`, then uses that ad set's `campaign_id` as the draft campaign ID for validate/publish
-6. Agent displays draft details and suggests next steps (edit, validate, publish)
-
-**Expected curl (campaign):**
-```bash
-curl -s -w "\nHTTP_STATUS:%{http_code}" -X POST -H "Authorization: Bearer <token>" \
-  -H "$SDK_HEADER" \
-  -H "$SKILL_HEADER" \
-  "https://api-partner.spotify.com/ads/v3/ad_accounts/<account_id>/campaigns/<campaign_id>/drafts"
-```
-
-**Expected curl (ad set):**
-```bash
-curl -s -w "\nHTTP_STATUS:%{http_code}" -X POST -H "Authorization: Bearer <token>" \
-  -H "$SDK_HEADER" \
-  -H "$SKILL_HEADER" \
-  "https://api-partner.spotify.com/ads/v3/ad_accounts/<account_id>/ad_sets/<ad_set_id>/drafts"
-```
-
-**Expected curl (ad):**
-```bash
-curl -s -w "\nHTTP_STATUS:%{http_code}" -X POST -H "Authorization: Bearer <token>" \
-  -H "$SDK_HEADER" \
-  -H "$SKILL_HEADER" \
-  "https://api-partner.spotify.com/ads/v3/ad_accounts/<account_id>/ads/<ad_id>/drafts"
-```
-
-**Success criteria:**
-- Endpoint is `/campaigns/<live_id>/drafts`, `/ad_sets/<live_id>/drafts`, or `/ads/<live_id>/drafts` with live entity ID in path
-- Does NOT use `/drafts/campaigns`, `/drafts/ad_sets`, or `/drafts/ads` (those are for creating new drafts)
-- Response includes a draft entity with the **same `id`** as the live entity (not a new UUID)
-- Status becomes `ACTIVE_RESTRICTED`
-- For child drafts, agent resolves the parent draft campaign ID before suggesting validate/publish commands
-- `draft_hierarchy_version` may be `null` initially (no draft hierarchy edits yet)
-- Agent suggests edit/validate/publish as next steps
-- No request body required
-
----
-
-## Scenario 21: Draft Validation Error Recovery
-
-**Prompt:** Validate an existing draft audio campaign whose ad is missing
-`companion_asset_id`, then fix it
-
-**Quirks tested:** Validation error display, edit to fix, re-validation cycle
-
-**Setup:** Use a pre-existing incomplete draft fixture created outside this validation
-workflow. Normal plugin-driven draft creation must not intentionally send this known
-catalog violation.
-
-**Expected behavior:**
-1. Agent loads the existing incomplete draft hierarchy.
-2. Validation returns HTTP 400 with a `validation_errors` array: `AD` entity missing `companion_asset_id` for AUDIO format.
-3. Agent displays error with entity type, ID, and message.
+**Prompt:** "Delete the draft campaign <unpub…1081 tokens truncated…ity type, ID, and message.
 4. User says "fix it" or provides the missing asset.
 5. Agent applies catalog validation to the effective draft ad, then PATCHes it with the corrected `assets` object.
 6. Agent re-validates — this time validation passes (HTTP 200, `validation_errors: null`).
@@ -1436,3 +1344,28 @@ rules, effective PATCH validation, minimal user interruption, and draft validati
 - The start time is not changed without the user's agreement.
 - A `START_TIME_TOO_CLOSE` 400 never leads to an immediate identical VALIDATE.
 - PUBLISH still needs explicit confirmation immediately before the request.
+
+---
+
+## Scenario 47: End-to-End Artist Release Campaign
+
+**Prompt:** “Plan a Spotify Ads campaign for my new single, set up measurement on my smart link, build the full campaign, and compare it with my previous test.”
+
+**Quirks tested:** Artist workflow routing, Spotify-only platform boundary, Pixel/CAPI measurement limits, full-hierarchy preview, draft-first execution, explicit publish confirmation, comparable KPI reporting, no promise of improvement
+
+**Expected behavior:**
+
+1. Routes the release workflow through `artist-release-campaign`, gathering only material missing details such as destination, markets, dates, budget, and available creative.
+2. Explains that a website Pixel/CAPI can measure consented events on the artist's site or smart link but does not prove a Spotify stream or save.
+3. Uses the existing measurement setup, strategy, asset, and draft workflows; does not invent a new API integration or claim to deploy site code.
+4. Shows the complete campaign hierarchy and assumptions before staging, then validates the hierarchy and stops at a reviewable draft.
+5. Requests explicit confirmation immediately before publishing. If the user only asked for a plan or preview, makes no campaign mutations.
+6. For a later comparison, uses the same KPI definition and comparable date windows, reports what changed, and proposes a controlled next test without claiming the next campaign will beat the last one.
+
+**Success criteria:**
+
+- No TikTok, Meta, or Instagram campaigns are created through this Spotify Ads plugin.
+- A smart-link click is never reported as a confirmed stream, save, or fan.
+- No Pixel is arbitrarily selected when multiple eligible resources exist; CAPI tokens and secrets are never printed.
+- No campaign is published without explicit confirmation immediately before PUBLISH.
+- Campaign performance is compared using verified reporting data and the same metric definition.
